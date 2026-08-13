@@ -1,0 +1,34 @@
+{% extends 'books/base.html' %}
+
+{% block content %}
+<div class="container mt-5">
+    <h2>Update Shipping for Order #{{ order.id }}</h2>
+
+    <div class="card p-4">
+        <form method="post">
+            {% csrf_token %}
+            <div class="mb-3">
+                <label for="courier_name" class="form-label">Courier Name</label>
+                <input type="text" class="form-control" id="courier_name" name="courier_name"
+                    value="{{ order.courier_name }}">
+            </div>
+            <div class="mb-3">
+                <label for="tracking_number" class="form-label">Tracking Number</label>
+                <input type="text" class="form-control" id="tracking_number" name="tracking_number"
+                    value="{{ order.tracking_number }}">
+            </div>
+            <div class="mb-3">
+                <label for="status" class="form-label">Status</label>
+                <select class="form-select" id="status" name="status">
+                    <option value="Pending" {% if order.status=='Pending' %}selected{% endif %}>Pending</option>
+                    <option value="Shipped" {% if order.status=='Shipped' %}selected{% endif %}>Shipped</option>
+                    <option value="Delivered" {% if order.status=='Delivered' %}selected{% endif %}>Delivered</option>
+                    <option value="Cancelled" {% if order.status=='Cancelled' %}selected{% endif %}>Cancelled</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary">Update Order</button>
+            <a href="{% url 'seller_dashboard' %}" class="btn btn-secondary">Cancel</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

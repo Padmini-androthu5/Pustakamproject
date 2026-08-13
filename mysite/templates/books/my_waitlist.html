@@ -1,0 +1,69 @@
+{% extends 'books/base.html' %}
+{% block title %}My Waitlist Alerts{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-md-8 mx-auto">
+            <h2 class="mb-4 text-primary"><i class="fas fa-bell"></i> My Waitlist Alerts</h2>
+            <p class="text-muted mb-4">Looking for a specific book? Add it to your waitlist. We will automatically send you an Inbox message as soon as another user lists a book matching your criteria!</p>
+
+            <div class="card shadow-sm p-4 mb-5 border-0 bg-light">
+                <form method="POST" action="{% url 'my_waitlist' %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="add">
+                    <div class="row g-3">
+                        <div class="col-md-5">
+                            <input type="text" name="title_query" class="form-control" placeholder="Book Title (e.g. Harry Potter)">
+                        </div>
+                        <div class="col-md-5">
+                            <input type="text" name="author_query" class="form-control" placeholder="Author (Optional)">
+                        </div>
+                        <div class="col-md-2">
+                            <button type="submit" class="btn btn-primary w-100"><i class="fas fa-plus"></i> Add</button>
+                        </div>
+                    </div>
+                    <small class="text-muted mt-2 d-block">You only need to provide either a title or author, but providing both makes the alert more accurate.</small>
+                </form>
+            </div>
+
+            <h4>Active Alerts</h4>
+            {% if waitlists %}
+            <div class="table-responsive mt-3">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Book Title</th>
+                            <th>Author</th>
+                            <th>Added On</th>
+                            <th class="text-end">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for w in waitlists %}
+                        <tr>
+                            <td>{{ w.title_query|default:"<em>Any</em>" }}</td>
+                            <td>{{ w.author_query|default:"<em>Any</em>" }}</td>
+                            <td class="text-muted small">{{ w.created_at|date:"M d, Y" }}</td>
+                            <td class="text-end">
+                                <form method="POST" action="{% url 'my_waitlist' %}">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="delete">
+                                    <input type="hidden" name="waitlist_id" value="{{ w.id }}">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Remove this alert?');"><i class="fas fa-trash"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="alert alert-info">
+                You have no active alerts.
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,109 @@
+{% extends 'books/base.html' %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-md-6">
+            <h3>Shipments</h3>
+        </div>
+        <div class="col-md-6 text-end">
+            <a href="#offers-section" class="btn btn-outline-primary">View Offers</a>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Order ID</th>
+                    <th>Date</th>
+                    <th>Items</th>
+                    <th>Total Amount</th>
+                    <th>Fees</th>
+                    <th>Your Earnings</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in orders %}
+                <tr>
+                    <td>#{{ order.id }}</td>
+                    <td>{{ order.created_at|date:"M d, Y" }}</td>
+                    <td>
+                        <ul class="list-unstyled">
+                            {% for item in order.items.all %}
+                            <li>{{ item.quantity }} x {{ item.book.title }}</li>
+                            {% endfor %}
+                        </ul>
+                    </td>
+                    <td>${{ order.total_amount }}</td>
+                    <td>${{ order.platform_fee }}</td>
+                    <td><strong>${{ order.seller_amount }}</strong></td>
+                    <td>
+                        <span
+                            class="badge {% if order.status == 'Pending' %}bg-warning{% elif order.status == 'Shipped' %}bg-info{% elif order.status == 'Delivered' %}bg-success{% else %}bg-secondary{% endif %}">
+                            {{ order.status }}
+                        </span>
+                    </td>
+                    <td>
+                        <a href="{% url 'update_shipping' order.id %}" class="btn btn-sm btn-primary">Update
+                            Shipping</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8" class="text-center">No orders received yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+<div id="offers-section" class="mt-5">
+    <h3>Offers Received</h3>
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>Book</th>
+                    <th>Buyer</th>
+                    <th>Offer Amount</th>
+                    <th>Original Price</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for offer in received_offers %}
+                <tr>
+                    <td>{{ offer.book.title }}</td>
+                    <td>{{ offer.buyer.username }}</td>
+                    <td><strong>${{ offer.amount }}</strong></td>
+                    <td><small class="text-muted"><del>${{ offer.book.price }}</del></small></td>
+                    <td>
+                        <span
+                            class="badge {% if offer.status == 'Pending' %}bg-warning{% elif offer.status == 'Accepted' %}bg-success{% else %}bg-danger{% endif %}">
+                            {{ offer.status }}
+                        </span>
+                    </td>
+                    <td>
+                        {% if offer.status == 'Pending' %}
+                        <a href="{% url 'update_offer' offer.id 'accept' %}" class="btn btn-sm btn-success">Accept</a>
+                        <a href="{% url 'update_offer' offer.id 'reject' %}" class="btn btn-sm btn-danger">Reject</a>
+                        {% else %}
+                        <span class="text-muted">{{ offer.status }}</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center">No offers received.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+</div>
+{% endblock %}

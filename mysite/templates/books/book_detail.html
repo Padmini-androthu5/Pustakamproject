@@ -1,0 +1,243 @@
+{% extends 'books/base.html' %}
+{% load static %}
+{% block title %}{{ book.title }} | Pustakam{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'books/css/book_detail.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container section-padding">
+    <div class="book-detail-grid">
+        <!-- Image Gallery -->
+        <div class="book-gallery">
+            <div class="main-image" style="position: relative;">
+                {% if book.is_premium %}
+                <span class="badge bg-warning text-dark shadow-sm" style="position: absolute; top: 15px; left: 15px; z-index: 10; font-size: 1rem;"><i class="fas fa-star"></i> Premium Listing</span>
+                {% endif %}
+                {% if book.image %}
+                <img src="{{ book.image.url }}" alt="{{ book.title }}">
+                {% else %}
+                <img src="https://via.placeholder.com/400x600?text=No+Image" alt="No Image">
+                {% endif %}
+            </div>
+            <!-- Thumbnails -->
+            {% if images %}
+            <div class="thumbnails-row">
+                <div class="thumbnail-item active" onclick="changeImage(this, '{{ book.image.url }}')">
+                    <img src="{{ book.image.url }}" alt="{{ book.title }}">
+                </div>
+                {% for img in images %}
+                <div class="thumbnail-item" onclick="changeImage(this, '{{ img.image.url }}')">
+                    <img src="{{ img.image.url }}" alt="{{ book.title }}">
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+
+        <script>
+            function changeImage(element, newSrc) {
+                document.querySelector('.main-image img').src = newSrc;
+                document.querySelectorAll('.thumbnail-item').forEach(item => item.classList.remove('active'));
+                element.classList.add('active');
+            }
+        </script>
+
+        <style>
+            .thumbnails-row {
+                display: flex;
+                gap: 10px;
+                margin-top: 15px;
+                overflow-x: auto;
+                padding-bottom: 5px;
+            }
+
+            .thumbnail-item {
+                width: 60px;
+                height: 80px;
+                border: 2px solid transparent;
+                border-radius: 4px;
+                cursor: pointer;
+                opacity: 0.7;
+                transition: all 0.2s;
+            }
+
+            .thumbnail-item img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+                border-radius: 2px;
+            }
+
+            .thumbnail-item.active {
+                border-color: var(--primary-color);
+                opacity: 1;
+                transform: scale(1.05);
+            }
+
+            .thumbnail-item:hover {
+                opacity: 1;
+            }
+        </style>
+
+        <!-- Details -->
+        <div class="book-info-col">
+            <h1 class="book-title">{{ book.title }}</h1>
+            <p class="book-author">by <a href="#">{{ book.author }}</a></p>
+
+            <div class="book-price-row">
+                {% if book.is_donation %}
+                <span class="price-large">Donate (Rs. 50 processing)</span>
+                {% else %}
+                <span class="price-large">₹{{ book.price }}</span>
+                {% endif %}
+                <span class="condition-badge badge-{{ book.condition|lower }}">{{ book.condition }}</span>
+            </div>
+
+            <p class="book-description">{{ book.description }}</p>
+
+            <div class="book-actions">
+                {% if book.status == 'Published' %}
+                <form action="{% url 'request_book' book.id %}" method="post">
+                    {% csrf_token %}
+                    
+                    {% if book.pickup_available %}
+                    <div style="margin-bottom: 20px;">
+                        <label style="font-weight: bold; font-size: 0.85em; text-transform: uppercase; color: var(--text-muted);">Delivery Method</label>
+                        <select name="delivery_method" class="form-control mt-1" style="width: 100%; max-width: 300px;">
+                            <option value="Postal">India Post</option>
+                            <option value="Pickup">Local Pickup (Meetup)</option>
+                        </select>
+                    </div>
+                    {% else %}
+                        <input type="hidden" name="delivery_method" value="Postal">
+                    {% endif %}
+
+                    {% if book.is_donation %}
+                    <button type="submit" class="btn btn-primary btn-xl" onclick="return confirm('This will hold a flat Rs. 50 processing fee from your wallet. Proceed?');"><i class="fas fa-hand-holding-heart"></i> Request Donation</button>
+                    {% else %}
+                    <button type="submit" class="btn btn-primary btn-xl" onclick="return confirm('This will hold Rs. {{ book.price }} from your wallet until delivery. Proceed?');"><i class="fas fa-truck"></i> Request Delivery</button>
+                    {% endif %}
+                </form>
+                {% elif book.status == 'Requested' %}
+                <button class="btn btn-secondary btn-xl" disabled style="background-color: #6c757d; border-color: #6c757d; color: white; padding: 10px 20px; border-radius: 4px;"><i class="fas fa-user-clock"></i> Already Requested</button>
+                {% else %}
+                <button class="btn btn-secondary btn-xl" disabled style="background-color: #6c757d; border-color: #6c757d; color: white; padding: 10px 20px; border-radius: 4px;"><i class="fas fa-ban"></i> Unavailable</button>
+                {% endif %}
+                
+                {% if book.status == 'Published' and user.is_authenticated and user != book.seller %}
+                <div class="mt-3 text-center">
+                    <span class="text-muted small">Or</span>
+                    <br>
+                    <a href="{% url 'propose_swap' book.id %}" class="btn btn-outline-primary btn-xl mt-2 w-100" style="border: 2px dashed var(--primary-color);">
+                        <i class="fas fa-exchange-alt"></i> Propose a Book Swap
+                    </a>
+                </div>
+                
+                {% if book.allow_bidding %}
+                <div class="mt-4 p-3 border rounded bg-light">
+                    <h6 class="mb-2"><i class="fas fa-gavel text-primary"></i> Place a Bid</h6>
+                    <form action="{% url 'place_bid' book.id %}" method="POST" class="d-flex gap-2">
+                        {% csrf_token %}
+                        <div class="input-group">
+                            <span class="input-group-text">Rs.</span>
+                            <input type="number" name="amount" class="form-control" placeholder="Enter amount" min="1" required>
+                        </div>
+                        <button type="submit" class="btn btn-warning text-dark"><i class="fas fa-paper-plane"></i> Bid</button>
+                    </form>
+                    <small class="text-muted mt-1 d-block text-center">Seller must accept before payment is required.</small>
+                </div>
+                {% endif %}
+                {% endif %}
+                
+                <form action="{% url 'add_to_wishlist' book.id %}" method="get" class="mt-3">
+                    <button type="submit" class="btn btn-outline btn-xl text-primary"><i class="far fa-heart"></i>
+                        Wishlist</button>
+                </form>
+            </div>
+
+            <div class="seller-info mt-4 p-3 border rounded bg-light d-flex justify-content-between align-items-center">
+                <div>
+                    <h5 class="mb-1">Seller Information</h5>
+                    <p class="mb-0"><strong>{{ book.seller.username }}</strong></p>
+                    {% if book.seller.profile.campus %}
+                    <small class="text-muted"><i class="fas fa-university"></i> {{ book.seller.profile.campus.name }}</small>
+                    {% endif %}
+                </div>
+                {% if user.is_authenticated and user != book.seller %}
+                <a href="{% url 'chat' book.seller.id %}?book_id={{ book.id }}" class="btn btn-outline-primary shadow-sm" style="border-radius: 20px;">
+                    <i class="fas fa-comment-dots"></i> Message Seller
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Reviews Section -->
+    <div class="reviews-section mt-5">
+        <h3>Reviews</h3>
+        <div class="review-list">
+            {% for review in reviews %}
+            <div class="review-item border-bottom p-3">
+                <div class="d-flex justify-content-between">
+                    <strong>{{ review.user.first_name }}</strong>
+                    <span class="text-warning">
+                        {% for i in "12345" %}
+                        {% if forloop.counter <= review.rating %}★{% else %}☆{% endif %} {% endfor %} </span>
+                </div>
+                <p>{{ review.comment }}</p>
+                {% if review.image %}
+                <img src="{{ review.image.url }}" style="max-height: 100px; border-radius: 8px; margin-top: 5px;">
+                {% endif %}
+            </div>
+            {% empty %}
+            <p class="text-muted">No reviews yet.</p>
+            {% endfor %}
+        </div>
+
+        <!-- Add Review Form -->
+        {% if user.is_authenticated %}
+        <div class="add-review mt-4">
+            <h4>Write a Review</h4>
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                {{ form.as_p }}
+                <button type="submit" class="btn btn-primary">Submit Review</button>
+            </form>
+        </div>
+        {% else %}
+        <p class="mt-3"><a href="{% url 'login' %}">Login</a> to write a review.</p>
+        {% endif %}
+    </div>
+
+    <!-- Related Books -->
+    {% if related_books %}
+    <div class="related-books mt-5 section-padding">
+        <h3>You Might Also Like</h3>
+        <div class="book-grid mt-3">
+            {% for book in related_books %}
+            <div class="book-card">
+                <div class="book-image">
+                    <a href="{% url 'book_detail' book.pk %}">
+                        {% if book.image %}
+                        <img src="{{ book.image.url }}" alt="{{ book.title }}">
+                        {% else %}
+                        <div class="book-thumb-placeholder"><i class="fas fa-book"></i></div>
+                        {% endif %}
+                    </a>
+                </div>
+                <div class="book-info">
+                    <a href="{% url 'book_detail' book.pk %}">
+                        <h3>{{ book.title }}</h3>
+                    </a>
+                    <p class="author">{{ book.author }}</p>
+                    <p class="price">₹{{ book.price }}</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,66 @@
+{% extends 'books/base.html' %}
+{% block title %}Review Swap Proposal{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-md-8 mx-auto">
+            <h2 class="mb-4 text-primary"><i class="fas fa-exchange-alt"></i> Swap Proposal #{{ swap.id }}</h2>
+            
+            <div class="card shadow-sm p-4 mb-4 text-center">
+                {% if swap.status == 'Proposed' %}
+                <h4 class="text-warning">Status: Pending Review</h4>
+                {% elif swap.status == 'Accepted' %}
+                <h4 class="text-success"><i class="fas fa-check-circle"></i> Swap Accepted</h4>
+                {% else %}
+                <h4 class="text-danger"><i class="fas fa-times-circle"></i> Swap Rejected</h4>
+                {% endif %}
+            </div>
+
+            <div class="row align-items-center mb-5 text-center px-4">
+                
+                <div class="col-md-5 p-3 border rounded bg-light">
+                    <span class="badge bg-secondary mb-2">They Offered</span>
+                    <img src="{{ swap.offered_book.image.url }}" alt="Book" style="height: 150px; object-fit: cover; border-radius:4px" class="mx-auto d-block shadow-sm">
+                    <h5 class="mt-3 mb-1">{{ swap.offered_book.title }}</h5>
+                    <p class="small text-muted mb-0">Condition: {{ swap.offered_book.condition }}</p>
+                    <a href="{% url 'book_detail' swap.offered_book.id %}" target="_blank" class="small">View Details <i class="fas fa-external-link-alt"></i></a>
+                </div>
+                
+                <div class="col-md-2" style="font-size: 2rem; color: var(--primary-color);">
+                    <i class="fas fa-exchange-alt"></i>
+                </div>
+                
+                <div class="col-md-5 p-3 border rounded" style="background-color: #f8fafc; border-color: var(--primary-color) !important; border-style: dashed !important;">
+                    <span class="badge bg-primary mb-2">For Your</span>
+                    <img src="{{ swap.requested_book.image.url }}" alt="Book" style="height: 150px; object-fit: cover; border-radius:4px" class="mx-auto d-block shadow-sm">
+                    <h5 class="mt-3 mb-1">{{ swap.requested_book.title }}</h5>
+                    <p class="small text-muted mb-0">Condition: {{ swap.requested_book.condition }}</p>
+                    <a href="{% url 'book_detail' swap.requested_book.id %}" target="_blank" class="small">View Details <i class="fas fa-external-link-alt"></i></a>
+                </div>
+
+            </div>
+
+            {% if swap.status == 'Proposed' and request.user == swap.requested_book.seller %}
+            <div class="d-flex justify-content-center gap-3">
+                <form action="{% url 'view_swap' swap.id %}" method="POST">
+                    {% csrf_token %}
+                    <button type="submit" name="action" value="reject" class="btn btn-outline-danger btn-lg px-4" onclick="return confirm('Are you sure you want to decline this swap?');">
+                        <i class="fas fa-times"></i> Decline Swap
+                    </button>
+                    <button type="submit" name="action" value="accept" class="btn btn-success btn-lg px-4" onclick="return confirm('Are you sure you want to accept? Both books will be marked as Sold.');">
+                        <i class="fas fa-check"></i> Accept Swap
+                    </button>
+                </form>
+            </div>
+            {% endif %}
+            
+            {% if swap.status == 'Accepted' %}
+            <div class="alert alert-success mt-4">
+                <strong><i class="fas fa-bullhorn"></i> What's next?</strong> Both books have automatically been marked as Sold. Please coordinate with {{ swap.requester.first_name }} via the <a href="{% url 'chat' swap.requester.id %}">Chat Interface</a> to safely exchange shipping addresses and arrange delivery!
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

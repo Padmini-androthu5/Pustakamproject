@@ -1,0 +1,46 @@
+{% extends 'books/base.html' %}
+{% load static %}
+{% block title %}Verify Verification | Pustakam{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'books/css/auth.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+    <div class="auth-split-wrapper">
+        <!-- Left Side: Form -->
+        <div class="auth-left animate-fade-up">
+            <h2>Verify Account</h2>
+            <p class="auth-subtitle">Enter the 6-digit code sent to your email.</p>
+
+            <form method="post">
+                {% csrf_token %}
+                <div class="form-group">
+                    <input type="text" name="otp" required class="form-control text-center" placeholder="######"
+                        maxlength="6" style="letter-spacing: 5px; font-size: 1.5rem; text-align: center;">
+                </div>
+                <button type="submit" class="btn-auth">Verify & Login</button>
+            </form>
+
+            <div class="resend-container mt-3 text-center" style="margin-top: 1rem; text-align: center;">
+                <p id="timer-msg" class="text-muted small">Resend in <span id="timer">30</span>s</p>
+                <a href="{% url 'resend_otp' 'register' %}" id="resend-link" class="disabled-link"
+                    style="font-weight: 600;">Resend OTP</a>
+            </div>
+        </div>
+
+        <!-- Right Side: Image -->
+        <div class="auth-right">
+            <div class="auth-right-content">
+                <h1>PUSTAKAM</h1>
+                <p>Secure your account to start buying and selling books safely in our community.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'books/js/auth.js' %}"></script>
+{% endblock %}

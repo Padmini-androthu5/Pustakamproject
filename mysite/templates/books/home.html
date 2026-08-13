@@ -1,0 +1,170 @@
+{% extends 'books/base.html' %}
+{% load static %}
+
+{% block title %}Home | Pustakam{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'books/css/home.css' %}">
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero">
+    <div class="container hero-container">
+        <div class="hero-content">
+            <h1>Discover Worlds in <span class="highlight">Reused Books</span></h1>
+            <p>Buy and sell pre-loved books at affordable prices. Sustainable reading starts here.
+            </p>
+            <div class="hero-buttons">
+                <a href="#featured" class="btn btn-primary btn-lg">Shop Now</a>
+                <a href="{% url 'upload_book' %}" class="btn btn-outline btn-lg">Sell Books</a>
+            </div>
+        </div>
+        <div class="hero-image">
+            <img src="{% static 'books/images/hero-book.svg' %}" alt="Flying Books" class="floating-book-img">
+        </div>
+    </div>
+</section>
+
+<!-- Categories Section -->
+<section class="categories section-padding">
+    <div class="container">
+        <h2 class="section-title">Explore Categories</h2>
+        <div class="category-grid">
+            {% for category in categories %}
+            <a href="{% url 'category_books' category.pk %}" class="category-card">
+                <div class="category-icon">
+                    {% if category.image %}
+                    <img src="{{ category.image.url }}" alt="{{ category.name }}">
+                    {% else %}
+                    <i class="fas fa-book"></i>
+                    {% endif %}
+                </div>
+                <h3>{{ category.name }}</h3>
+            </a>
+            {% empty %}
+            <p>No categories found.</p>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Featured Books / Search Results -->
+<section id="featured" class="featured section-padding bg-light">
+    <div class="container">
+        {% if search_mode %}
+        <h2 class="section-title">Search Results for "{{ search_query }}"</h2>
+        {% else %}
+        <h2 class="section-title">Featured Books</h2>
+        {% endif %}
+        <div class="book-grid">
+            {% for book in featured_books %}
+            <div class="book-card">
+                <div class="book-image" style="position: relative;">
+                    {% if book.is_premium %}
+                    <span class="badge bg-warning text-dark shadow-sm" style="position: absolute; top: 10px; right: 10px; z-index: 10;"><i class="fas fa-star"></i> Premium</span>
+                    {% endif %}
+                    <a href="{% url 'book_detail' book.pk %}">
+                        {% if book.image %}
+                        <img src="{{ book.image.url }}" alt="{{ book.title }}">
+                        {% else %}
+                        <img src="https://via.placeholder.com/200x300?text=No+Image" alt="No Image">
+                        {% endif %}
+                    </a>
+
+                </div>
+                <div class="book-info">
+                    <a href="{% url 'book_detail' book.pk %}" style="text-decoration: none; color: inherit;">
+                        <h3>{{ book.title }}</h3>
+                    </a>
+                    <p class="author">{{ book.author }}</p>
+                    <div class="book-meta">
+                        <span class="price">₹{{ book.price }}</span>
+                        <span class="condition badge-{{ book.condition|lower }}">{{ book.condition }}</span>
+                    </div>
+                    <form action="{% url 'add_to_cart' book.id %}" method="get">
+                        <button type="submit" class="btn btn-primary btn-full"><i class="fas fa-cart-plus"></i> Add to
+                            Cart</button>
+                    </form>
+                </div>
+            </div>
+            {% empty %}
+            <p>No featured books yet.</p>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Campus Hub Books -->
+{% if campus_books %}
+<section class="campus-books section-padding" style="background-color: #eaf4ff;">
+    <div class="container">
+        <h2 class="section-title" style="margin-bottom: 20px;"><i class="fas fa-university text-primary"></i> Books from your Campus</h2>
+        <div class="book-grid mt-3">
+            {% for book in campus_books %}
+            <div class="book-card hover-lift">
+                <div class="book-image" style="position: relative;">
+                    {% if book.is_premium %}
+                    <span class="badge bg-warning text-dark shadow-sm" style="position: absolute; top: 10px; right: 10px; z-index: 10;"><i class="fas fa-star"></i> Premium</span>
+                    {% endif %}
+                    <a href="{% url 'book_detail' book.pk %}">
+                        {% if book.image %}
+                        <img src="{{ book.image.url }}" alt="{{ book.title }}">
+                        {% else %}
+                        <img src="https://via.placeholder.com/200x300?text=No+Image" alt="No Image">
+                        {% endif %}
+                    </a>
+                </div>
+                <div class="book-info">
+                    <a href="{% url 'book_detail' book.pk %}" style="text-decoration: none; color: inherit;">
+                        <h3>{{ book.title }}</h3>
+                    </a>
+                    <p class="author">{{ book.author }}</p>
+                    <div class="book-meta">
+                        <span class="price">₹{{ book.price }}</span>
+                        <span class="condition badge-{{ book.condition|lower }}">{{ book.condition }}</span>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Recent Books -->
+{% if not search_mode %}
+<section class="recent section-padding">
+    <div class="container">
+        <h2 class="section-title">Fresh Arrivals</h2>
+        <div class="book-grid">
+            {% for book in recent_books %}
+            <!-- Reuse book card style or include snippet -->
+            <div class="book-card hover-lift">
+                <div class="book-image">
+                    <a href="{% url 'book_detail' book.pk %}">
+                        {% if book.image %}
+                        <img src="{{ book.image.url }}" alt="{{ book.title }}">
+                        {% else %}
+                        <img src="https://via.placeholder.com/200x300?text=No+Image" alt="No Image">
+                        {% endif %}
+                    </a>
+                </div>
+                <div class="book-info">
+                    <a href="{% url 'book_detail' book.pk %}">
+                        <h3>{{ book.title }}</h3>
+                    </a>
+                    <p class="author">{{ book.author }}</p>
+                    <div class="price-row">
+                        <span class="price">₹{{ book.price }}</span>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <p>No books available.</p>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+{% endblock %}

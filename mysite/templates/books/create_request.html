@@ -1,0 +1,30 @@
+{% extends 'books/base.html' %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="card mx-auto shadow-sm border-0" style="max-width: 500px;">
+        <div class="card-body p-4">
+            <h2 class="card-title mb-4 text-center">Request a Book</h2>
+            <p class="text-center text-muted mb-4">Can't find what you're looking for? Ask the community!</p>
+
+            <form method="post">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label for="title" class="form-label">Book Title</label>
+                    <input type="text" class="form-control" id="title" name="title" required
+                        placeholder="e.g. The Great Gatsby">
+                </div>
+                <div class="mb-3">
+                    <label for="author" class="form-label">Author Name</label>
+                    <input type="text" class="form-control" id="author" name="author" required
+                        placeholder="e.g. F. Scott Fitzgerald">
+                </div>
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-primary">Post Request</button>
+                    <a href="{% url 'request_list' %}" class="btn btn-outline-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

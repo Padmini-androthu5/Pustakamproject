@@ -1,0 +1,47 @@
+{% extends 'books/base.html' %}
+{% block title %}My Messages{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <h2><i class="fas fa-envelope text-primary"></i> My Inbox</h2>
+    
+    {% if conversations %}
+    <div class="list-group mt-4">
+        {% for conv in conversations %}
+        <a href="{% url 'chat' conv.other_user.id %}" class="list-group-item list-group-item-action p-4 mb-3 border rounded shadow-sm d-flex justify-content-between align-items-center" style="text-decoration: none; color: inherit;">
+            <div class="d-flex align-items-center gap-3">
+                {% if conv.other_user.profile.avatar %}
+                <img src="{{ conv.other_user.profile.avatar.url }}" alt="Avatar" style="width: 50px; height: 50px; border-radius: 50%; object-fit: cover;">
+                {% else %}
+                <div style="width: 50px; height: 50px; border-radius: 50%; background: var(--primary-color); color: white; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; font-weight: bold;">
+                    {{ conv.other_user.username|first|upper }}
+                </div>
+                {% endif %}
+                <div>
+                    <h5 class="mb-1">{{ conv.other_user.username }}</h5>
+                    <p class="mb-0 text-muted small text-truncate" style="max-width: 400px;">
+                        {% if conv.last_message.sender == request.user %}You: {% endif %}{{ conv.last_message.content }}
+                    </p>
+                </div>
+            </div>
+            <div class="text-end">
+                <small class="text-muted d-block">{{ conv.last_message.created_at|date:"M d, g:i a" }}</small>
+                {% if conv.unread_count > 0 %}
+                <span class="badge bg-danger rounded-pill mt-1">{{ conv.unread_count }} new</span>
+                {% endif %}
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="alert alert-info mt-4">
+        <i class="fas fa-comment-dots"></i> You have no messages yet. Start a conversation from a book's detail page!
+    </div>
+    {% endif %}
+</div>
+<style>
+.list-group-item:hover { background-color: #f8f9fa; transform: translateY(-2px); transition: all 0.2s ease; box-shadow: 0 4px 6px rgba(0,0,0,0.1) !important;}
+.gap-3 { gap: 1rem; }
+.badge { font-size: 0.75rem; padding: 0.35em 0.65em; }
+</style>
+{% endblock %}
